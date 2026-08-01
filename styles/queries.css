@@ -1,13 +1,6 @@
-/* Media queries  */
+/* Media queries */
 
-/* Landing Page */
-/* 840px */
-/* @media screen and (max-width: 52.5em) {
-  .request {
-    font-size: 1.5rem;
-  }
-} */
-/* 1100px */
+/* 1100px — collapse the sidebar into an off-canvas drawer */
 @media screen and (max-width: 68.75em) {
   .menu {
     display: block;
@@ -15,25 +8,28 @@
 
   .sidebar {
     position: absolute;
-    width: 60vw;
-    transform: translate(-100vw);
+    width: min(42rem, 82vw);
+    transform: translate(-105%);
     left: 0;
+    box-shadow: var(--shadow);
   }
 
+  /* Pin the banner within the viewport (no transform centering that can
+     overflow) and drop it below the top map controls. */
   .notification-bar {
-    margin: 0;
+    margin-left: 0;
+    left: 1.5rem;
+    right: 1.5rem;
+    width: auto;
+    transform: none;
   }
 
-  .app {
-    display: flex;
+  .notification-bar.open {
+    top: 6.5rem;
   }
 
   #map {
     width: 100vw;
-  }
-
-  .workout {
-    height: 12rem;
   }
 }
 
@@ -43,62 +39,34 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     row-gap: 1rem;
-    margin: 1rem 0 0 0;
-    justify-content: center;
-  }
-
-  .workout {
-    height: max-content;
-  }
-
-  .workout-header {
-    margin-bottom: 2rem;
+    column-gap: 1.6rem;
   }
 }
 
 /* 550px */
 @media screen and (max-width: 34.375em) {
   .sidebar {
-    padding: 2rem 2rem;
-    width: 80vw;
-
-    width: 95vw;
+    padding: 2rem 1.8rem;
+    width: 92vw;
   }
 }
 
 /* 400px */
 @media (max-width: 25em) {
   .sidebar {
-    width: 85vw;
+    width: 88vw;
   }
+
   #time {
-    width: 10rem;
-  }
-
-  .menu__line {
-    width: 3.6rem;
-  }
-
-  .menu__line::after {
-    width: 3.2rem;
-  }
-
-  .menu__line::before {
-    width: 2.8rem;
-  }
-
-  .workout-features {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    row-gap: 1rem;
-    margin: 1rem 0 0 0;
+    width: 100%;
   }
 
   .workout__title {
-    font-size: 1.8rem;
+    font-size: 1.6rem;
   }
 
   .notification-bar {
     font-size: 1.5rem;
+    padding: 2rem 1.8rem;
   }
 }

@@ -17,6 +17,7 @@ const trash = document.querySelectorAll('.trash');
 
 const weightText = document.querySelector('.weight-value');
 const clearData = document.querySelector('.clear-data');
+const emptyState = document.querySelector('.workout-empty');
 
 const notification = document.querySelector('.notification-bar');
 const notificationText = document.querySelector('.notification-bar__text');
@@ -61,33 +62,31 @@ let _polyline;
 let weight;
 
 // Retrieve the weight from localStorage
+let weightRestored = false;
 if (localStorage.getItem('weight') !== null) {
   weight = JSON.parse(localStorage.getItem('weight'));
   formWeight.value = weight;
   formWeight.disabled = true;
   formWeightBtn.style.display = 'none';
-  alert('Weight retrieved from database.');
+  weightRestored = true;
 }
 
 // Validate imputed date.
 function validWeight(kg) {
   if (kg >= 25 && kg <= 635) {
     if (localStorage.getItem('weight') === null) {
-      // If the weight does not exists
-      (() => {
-        // Put data into the local storage
-        weight = kg;
-        localStorage.setItem('weight', JSON.stringify(weight));
-        alert('Weight saved into database.');
-      })();
+      // Save the weight the first time it is entered.
+      weight = kg;
+      localStorage.setItem('weight', JSON.stringify(weight));
     }
 
     formWeight.disabled = true;
     formWeightBtn.style.display = 'none';
-  } else {
-    alert('Weight not in correct format.');
-    formWeight.value = '';
+    return true;
   }
+
+  formWeight.value = '';
+  return false;
 }
 
 class Workout {
@@ -110,10 +109,10 @@ class Running extends Workout {
     super(coords, distance, duration);
     this.speed = this.distance / 1000 / (this.duration / 60); // km/h
 
+    // MET value by pace (compendium of physical activities).
     if (this.speed >= 9) {
       this.met = 8.8;
-    }
-    if (this.speed >= 4.8 && this.speed < 9) {
+    } else if (this.speed >= 4.8) {
       this.met = 7;
     } else {
       this.met = 5;
@@ -136,15 +135,14 @@ class Cycling extends Workout {
       months[this.date.getMonth()]
     } ${this.date.getDate()}`;
 
-    if (this.speed >= 15 && this.speed >= 20) {
-      this.met = 10;
-    }
-    if (this.speed < 15 && this.speed >= 8) {
-      this.met = 7;
-    }
-    if (this.speed > 20) {
+    // MET value by pace (compendium of physical activities).
+    if (this.speed >= 20) {
       this.met = 12;
-    } else if (this.speed < 8) {
+    } else if (this.speed >= 15) {
+      this.met = 10;
+    } else if (this.speed >= 8) {
+      this.met = 7;
+    } else {
       this.met = 6;
     }
   }
@@ -163,31 +161,41 @@ class App {
     // Open the notification panel
 
     notification.classList.add('open');
+
+    // Tailor the welcome copy to whether we already know the user.
+    if (weightRestored) {
+      notificationText.textContent =
+        'Welcome back! Your weight is loaded — press Start to allow location and continue.';
+    }
+
     this.#deleteWorkout();
     this._submitForm();
     sidebar.addEventListener('click', this._moveToPopup.bind(this));
-    notificationBtn.addEventListener('click', e => {
-      if (+formWeight.value >= 25 && +formWeight.value <= 635) {
-        validWeight(+formWeight.value);
+
+    const start = () => {
+      if (validWeight(+formWeight.value)) {
         notificationBtn.classList.add('hidden');
         this._loadMap();
         notificationText.textContent =
-          'Click on a point on the map to start tracking your workout activity.';
+          'Tap a point on the map where your workout started.';
 
         weightText.textContent = `${+formWeight.value}`;
         formWeightAll.style.display = 'none';
       } else {
         formWeight.focus();
         notificationText.textContent =
-          'Please enter a valid value for your weight';
+          'Enter a weight between 25 and 635 kg to continue.';
       }
-    });
+    };
 
-    formWeightBtn.addEventListener('click', e => {
+    notificationBtn.addEventListener('click', start);
+
+    // Let pressing Enter in the weight field start the app too, instead of
+    // submitting the form and reloading the page.
+    formWeightAll.addEventListener('submit', e => {
       e.preventDefault();
-      validWeight(+formWeight.value);
+      start();
     });
-    // this._getLocalStorage();
   }
 
   _loadMap() {
@@ -200,11 +208,14 @@ class App {
           coords = [latitude, longitude];
           mapImage = L.map('map').setView(coords, this.#mapZoom);
 
-          L.tileLayer('https://{s}.tile.openstreetmap.de/{z}/{x}/{y}.png', {
-            maxZoom: 18,
-            attribution:
-              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-          }).addTo(mapImage);
+          L.tileLayer(
+            'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+            {
+              maxZoom: 19,
+              attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            }
+          ).addTo(mapImage);
 
           L.marker(coords)
             .addTo(mapImage)
@@ -302,7 +313,7 @@ class App {
 
           // Changing content of the notification panel
           notificationText.textContent =
-            'Click on another point on the map where you ended your workout.';
+            'Now tap the point on the map where your workout ended.';
         }
       }
 
@@ -415,7 +426,8 @@ class App {
     //
     // drawing a polyline between the two points
     _polyline = L.polyline([this.#firstCoords, this.#secondCoords], {
-      color: 'orange',
+      color: '#22c55e',
+      weight: 4,
     }).addTo(mapImage);
 
     // Also return the length between the two distances
@@ -496,11 +508,11 @@ class App {
                 }</span>
                 <span class="workout__unit">cal</span>
               </div>
-
-             
+            </div>
           </li>`;
 
     form.insertAdjacentHTML('afterend', html);
+    emptyState?.classList.add('hidden');
   }
 
   _moveToPopup(e) {
@@ -538,6 +550,9 @@ class App {
         workoutTab.style.display = 'none';
 
         this._setLocalStorage();
+
+        // Bring back the empty-state hint once the last workout is gone.
+        if (this.#workouts.length === 0) emptyState?.classList.remove('hidden');
       }
     });
   }
@@ -580,11 +595,4 @@ clearData.addEventListener('click', e => {
   if (reply === true) {
     app.reset();
   }
-});
-
-// To confirm the user's exit.
-window.addEventListener('beforeunload', event => {
-  // do something
-  event.preventDefault();
-  event.returnValue = '';
 });
