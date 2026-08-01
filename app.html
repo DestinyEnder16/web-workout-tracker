@@ -40,26 +40,28 @@
   <body>
     <aside class="notification-bar">
       <p class="notification-bar__text">
-        Welcome to MapWorkout, "allow" location to get started.
+        Welcome to MapWorkout 👋 Enter your body weight, then press Start to
+        allow location and begin.
       </p>
 
-      <button type="button" class="notification-button">Start</button>
-
       <form method="post" class="notification-bar__form" autocomplete="off">
-        <label for="weight">Weight</label>
+        <label for="weight">Weight (kg)</label>
         <input
           type="number"
           name="weight"
           id="weight"
           min="25"
-          placeholder="kilograms"
+          max="635"
+          placeholder="e.g. 72"
           required
         />
 
-        <button type="submit" class="notification-bar__form__submit">
+        <button type="submit" class="notification-bar__form__submit hidden">
           Submit
         </button>
       </form>
+
+      <button type="button" class="notification-button">Start</button>
     </aside>
 
     <nav class="form-btn">
@@ -72,7 +74,7 @@
         <img src="/assets/logo.png" alt="App's Logo" class="app-logo" />
 
         <div class="weight-text">
-          Weight: <span class="weight-value">null</span> kg
+          Weight: <span class="weight-value">—</span> kg
         </div>
         <form class="input-form hidden" autocomplete="off">
           <div>
@@ -100,7 +102,13 @@
 
         <ul class="workout-list"></ul>
 
-        <div style="align-self: center">
+        <p class="workout-empty">
+          No workouts yet. Press <strong>Start</strong>, then tap two points on
+          the map — where you began and where you ended — to log your first
+          workout.
+        </p>
+
+        <div class="sidebar__footer">
           <button class="clear-data">Clear Data</button>
         </div>
       </section>

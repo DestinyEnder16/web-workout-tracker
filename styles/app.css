@@ -1,390 +1,594 @@
-/* General Styles */
+/* =====================================================
+   MapWorkout — App styles
+   Modern dark theme with an emerald accent.
+   Class/ID names are kept intact for scripts/app.js.
+   ===================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* Surfaces */
+  --bg: #0f1319;
+  --surface-1: #161b22;
+  --surface-2: #1c222c;
+  --surface-3: #232b37;
+
+  /* Text */
+  --text: #e6ebf2;
+  --text-muted: #8b96a5;
+  --text-faint: #626d7d;
+
+  /* Lines */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  /* Accent (emerald) */
+  --accent: #22c55e;
+  --accent-hover: #1aa34d;
+  --accent-soft: rgba(34, 197, 94, 0.14);
+  --accent-ink: #07130b;
+
+  /* Activity colors */
+  --running: #22c55e;
+  --cycling: #f59e0b;
+  --danger: #ef4444;
+
+  /* Shape & motion */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --ring: 0 0 0 3px var(--accent-soft);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---------- Reset ---------- */
 * {
+  margin: 0;
   padding: 0;
   box-sizing: border-box;
-  margin: 0;
 }
 
-/* Colors */
-:root {
-  --color-dark--1: #010101;
-  --color-dark--2: #020202c0;
-  --red-color_1: #e71313;
-  --color-brand--1: #e6781e;
-  --color-brand--2: #00ee14;
-  --color-white-1: #dfd1d1;
-  --gradient-1: linear-gradient(to top left, #811709, #d61334);
-  --gradient-2: linear-gradient(to top left, #313850, #002466);
-}
-
-/* Styles */
 html {
-  margin: 0;
-  border: 0;
-  font-size: 62.5%;
-  background-color: #070606;
-  color: #dedede;
+  font-size: 62.5%; /* 1rem = 10px */
+  background-color: var(--bg);
+  color: var(--text);
   overflow: hidden;
 }
 
 body {
   height: 100vh;
-  font-family: 'Montserrat', 'Lato', fantasy;
-  background: #04f70487;
+  font-family: 'Montserrat', 'Lato', sans-serif;
+  background-color: var(--bg); /* no more green flash before map paints */
+  color: var(--text);
   overscroll-behavior-y: none;
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* Slim, themed scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--surface-3);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #2e3745;
+  background-clip: padding-box;
+}
+
+/* =====================================================
+   Notification / onboarding banner
+   ===================================================== */
 .notification-bar {
   position: absolute;
-  width: 70vw;
-  font-size: 1.8rem;
+  width: min(52rem, 90vw);
+  font-size: 1.6rem;
+  line-height: 1.5;
   opacity: 0;
   pointer-events: none;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.8rem;
   align-items: center;
   top: -100%;
   left: 50%;
-  background: var(--color-dark--2);
-  color: var(--color-white-1);
-  transform: translate(-50%);
-  transition: all 1s linear;
-  padding: 1.5rem;
+  background: var(--surface-1);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transform: translateX(-50%);
+  transition: top 0.6s var(--ease), opacity 0.6s var(--ease);
+  padding: 2.4rem 2.8rem;
   z-index: 2000;
-  margin-left: 24rem;
+  margin-left: 22.5rem; /* nudge to center over the map, not the sidebar */
+  box-shadow: var(--shadow);
 }
 
 .notification-bar.open {
-  top: 0;
+  top: 2rem;
   opacity: 1;
   pointer-events: all;
 }
 
 .notification-bar__text {
-  transition: all 0.5s;
+  transition: all 0.4s;
+  color: var(--text);
 }
 
+/* Buttons inside the banner */
 .notification-button,
 .notification-bar__form__submit {
-  font-size: 1.3rem;
+  font-size: 1.4rem;
+  font-weight: 600;
   text-decoration: none;
-  background: #efe;
-  color: #010101;
-  width: 6rem;
-  padding: 1rem 0.3rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 1rem 2.4rem;
   font-family: inherit;
-  transition: all 0.3s linear;
+  transition: background 0.2s var(--ease), transform 0.05s var(--ease);
   cursor: pointer;
 }
 
 .notification-button:hover,
-.notification-button:active {
-  background: #010101;
-  color: #efe;
-  outline: 1px solid #efe;
+.notification-bar__form__submit:hover {
+  background: var(--accent-hover);
+}
+
+.notification-button:active,
+.notification-bar__form__submit:active {
+  transform: translateY(1px);
 }
 
 .notification-bar__form {
   display: flex;
   flex-flow: row wrap;
-  gap: 2rem;
-  align-items: baseline;
+  gap: 1.2rem;
+  align-items: center;
   justify-content: center;
 }
 
-#weight {
-  /* display: none; */
-  font-family: inherit;
+.notification-bar__form label {
+  margin: 0;
+  color: var(--text-muted);
 }
 
+#weight {
+  font-family: inherit;
+  width: 12rem;
+}
+
+/* =====================================================
+   Mobile menu (hamburger)
+   ===================================================== */
 .menu {
   position: absolute;
-  top: 2rem;
-  left: 1rem;
-  width: 5rem;
-  height: 2.5rem;
+  top: 1.6rem;
+  right: 1.6rem;
+  width: 4.4rem;
+  height: 4.4rem;
   cursor: pointer;
   display: none;
   z-index: 3000;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.menu__line,
+.menu__line::after,
+.menu__line::before {
+  position: absolute;
+  width: 2.2rem;
+  height: 0.25rem;
+  background: var(--text);
+  border-radius: 2px;
+  display: block;
+  transition: all 0.3s var(--ease);
 }
 
 .menu__line {
-  position: relative;
-  width: 3.8rem;
-  background: #fa2121;
-  height: 0.3rem;
-  display: block;
-  transition: all 0.5s linear;
+  top: 2.1rem;
+  left: 1.1rem;
 }
 
 .menu__line::after {
   content: '';
-  position: absolute;
-  top: 1rem;
+  top: 0.7rem;
   left: 0;
-  width: 3.4rem;
-  background: #fa2121;
-  height: 0.3rem;
-  display: block;
 }
 
 .menu__line::before {
   content: '';
-  position: absolute;
-  top: 2rem;
+  top: -0.7rem;
   left: 0;
-  width: 3rem;
-  background: #fa2121;
-  height: 0.3rem;
-  display: block;
 }
 
 .menu__line.open {
-  transform: rotate(720deg);
+  background: transparent;
+}
+.menu__line.open::after {
+  top: 0;
+  transform: rotate(-45deg);
+  background: var(--accent);
+}
+.menu__line.open::before {
+  top: 0;
+  transform: rotate(45deg);
+  background: var(--accent);
 }
 
+/* =====================================================
+   Layout
+   ===================================================== */
 .app {
   display: flex;
   width: 100vw;
-  margin: 0rem;
   height: 100%;
 }
 
 .sidebar {
   flex-basis: 45rem;
-  background-color: var(--color-dark--1);
-  padding: 3rem 5rem 4rem 5rem;
+  flex-shrink: 0;
+  background-color: var(--surface-1);
+  border-right: 1px solid var(--border);
+  padding: 2.8rem 2.8rem 2rem;
   display: flex;
   flex-direction: column;
-  overflow-y: scroll;
+  overflow-y: auto;
   height: 100vh;
-  transition: all 0.5s ease-in-out;
+  transition: transform 0.4s var(--ease);
   z-index: 2000;
-  /* transform: translate(-100%); */
-  flex-shrink: 0;
 }
 
 .sidebar.open {
   transform: translate(0%);
 }
 
+.app-logo {
+  height: 3.6rem;
+  align-self: center;
+  margin-bottom: 2.8rem;
+}
+
+/* Weight pill */
 .weight-text {
-  font-size: 2rem;
-  margin-bottom: 2.5rem;
+  font-size: 1.5rem;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.6rem;
+  margin-bottom: 2rem;
 }
 
 .weight-value {
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--accent);
 }
 
-.clear-data {
-  justify-self: center;
-  background: #eee;
-  color: #010101;
-  border: 2px solid #010101;
-  border: none;
-  font-size: 1.5rem;
-  font-family: 'Montserrat', fantasy;
-  padding: 1rem;
-  margin: 3rem;
-  transition: all 0.5s;
-}
-
-.clear-data:hover {
-  cursor: pointer;
-  background: #010101;
-  color: #eee;
-  outline: 1px solid #eee;
-}
-
-.app-logo {
-  height: 3.5rem;
-  align-self: center;
-  margin-bottom: 4rem;
-}
-
+/* =====================================================
+   Input form
+   ===================================================== */
 .input-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2rem 4rem;
-
-  background-color: rgba(76, 0, 255, 0.89);
-  padding: 1rem 2rem;
-  border-radius: 2%;
-
-  transition: all 0.5s;
-
-  margin: 4rem 0;
-}
-
-#time:invalid {
-  outline: 2px solid #a13;
-}
-
-#time:valid {
-  outline: 2px solid #11aa28;
-}
-
-label {
-  font-size: 1.5rem;
-  display: block;
-  margin-bottom: 0.8rem;
-}
-
-input {
-  background-color: #070606bd;
-  color: #fff;
-  padding: 0.5rem 0.8rem;
-  border: none;
-}
-
-input:focus {
-  outline: none;
-}
-
-select {
-  background-color: #070606bd;
-  color: #fff;
-  padding: 0.5rem 0.8rem;
-  border: none;
-}
-
-select option {
-  font-family: inherit;
-}
-
-.form__btn {
-  background: var(--color-white-1);
-  border: none;
-  height: 50%;
-  align-self: flex-end;
-  transition: all 0.3s;
-  font-family: inherit;
-  padding: 0.4rem 0;
-}
-
-.form__btn:hover {
-  background-color: var(--color-dark--1);
-  color: #eee;
-  cursor: pointer;
-}
-
-#map {
-  flex: 1;
-  height: 100%;
-  /* background-color: orangered; */
+  gap: 1.6rem;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 2rem;
+  border-radius: var(--radius);
+  transition: transform 0.4s var(--ease), opacity 0.4s var(--ease);
+  margin-bottom: 2rem;
 }
 
 .input-form.hidden {
-  transform: translateY(10rem);
+  transform: translateY(6rem);
   opacity: 0;
   pointer-events: none;
 }
 
-/* Workout's list */
-.workout-list {
-  list-style-type: none;
-  padding: 0;
-  transition: all 0.3s;
-  /* flex-shrink: 0; */
+label {
+  font-size: 1.3rem;
+  display: block;
+  margin-bottom: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
 }
+
+input,
+select {
+  width: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 1.5rem;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+input::placeholder {
+  color: var(--text-faint);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+
+select option {
+  font-family: inherit;
+  background: var(--surface-1);
+  color: var(--text);
+}
+
+/* Validation cues */
+#time:invalid {
+  border-color: var(--danger);
+}
+#time:valid {
+  border-color: var(--accent);
+}
+
+.form__btn {
+  grid-column: 1 / -1;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: none;
+  border-radius: var(--radius-sm);
+  align-self: end;
+  transition: background 0.2s var(--ease), transform 0.05s var(--ease);
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: 1rem 0;
+  cursor: pointer;
+}
+
+.form__btn:hover {
+  background: var(--accent-hover);
+}
+.form__btn:active {
+  transform: translateY(1px);
+}
+
+/* =====================================================
+   Map
+   ===================================================== */
+#map {
+  flex: 1;
+  height: 100%;
+  background-color: var(--bg);
+}
+
+/* =====================================================
+   Workout list & cards
+   ===================================================== */
+.workout-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
 .workout {
   display: grid;
-  padding: 2rem 1.5rem;
-  height: 15rem;
-  margin-bottom: 1rem;
-  flex-shrink: 0;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.4rem 1.6rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text-faint);
   cursor: pointer;
-  transition: all 0.3s;
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+  margin-bottom: 1.2rem;
+}
+
+.workout:hover {
+  background: var(--surface-3);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.workout--running {
+  border-left-color: var(--running);
+}
+
+.workout--cycling {
+  border-left-color: var(--cycling);
 }
 
 .workout-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 1rem;
 }
 
-.workout--running {
-  background: var(--gradient-1);
-  border-left: 5px solid var(--color-brand--2);
-}
-
-.workout--cycling {
-  background: var(--gradient-2);
-  border-left: 5px solid var(--color-white-1);
+/* the auto-generated markup wraps the trash icon in a bare <div> */
+.workout-header > div {
+  display: flex;
+  align-items: center;
 }
 
 .workout__title {
   font-weight: 700;
-  font-size: 2rem;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.trash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-faint);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem;
+  line-height: 1;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.trash:hover {
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.12);
 }
 
 .workout-features {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
 }
 
 .workout__details {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
   font-size: 1.5rem;
 }
 
 .workout__icon {
-  font-size: 2rem;
+  font-size: 1.6rem;
 }
 
 ion-icon {
-  font-size: 2rem;
+  font-size: 1.9rem;
+  display: block;
 }
 
 .workout__value {
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .workout__unit {
-  font-weight: 400;
-  opacity: 0.7;
+  font-weight: 500;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
-/* Styling the pop-ups */
-/* Popup width is defined in JS using options */
+/* Empty state */
+.workout-empty {
+  font-size: 1.4rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 1.8rem;
+  text-align: center;
+}
 
+.workout-empty strong {
+  color: var(--accent);
+}
+
+/* =====================================================
+   Clear data button (footer of sidebar)
+   ===================================================== */
+.sidebar__footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  padding-top: 2rem;
+}
+
+.clear-data {
+  align-self: center;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: var(--radius-sm);
+  font-size: 1.4rem;
+  font-family: inherit;
+  font-weight: 600;
+  padding: 1rem 2rem;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+
+.clear-data:hover {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+/* =====================================================
+   Leaflet popups
+   ===================================================== */
 .leaflet-popup .leaflet-popup-content-wrapper {
-  background-color: var(--color-dark--1);
-  color: var(--color-light--2);
-  border-radius: 5px;
-  padding-right: 0.6rem;
+  background-color: var(--surface-1);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font-family: inherit;
 }
 
 .leaflet-popup .leaflet-popup-content {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-family: 'Montserrat', sans-serif;
 }
 
 .leaflet-popup .leaflet-popup-tip {
-  background-color: var(--color-dark--1);
+  background-color: var(--surface-1);
 }
 
-.location {
-  background-color: var(--color-dark--1);
-  color: #ffe;
-  border-left: 4px solid var(--red-color_1);
-  padding: 0.2rem 0.2rem;
-  border-radius: 5px;
-  font-family: inherit;
+.leaflet-popup a.leaflet-popup-close-button {
+  color: var(--text-muted);
+}
+
+.location .leaflet-popup-content-wrapper {
+  border-left: 4px solid var(--accent);
 }
 
 .running-popup .leaflet-popup-content-wrapper {
-  border-left: 5px solid var(--color-brand--2);
-}
-.cycling-popup .leaflet-popup-content-wrapper {
-  border-left: 5px solid var(--color-brand--1);
+  border-left: 4px solid var(--running);
 }
 
+.cycling-popup .leaflet-popup-content-wrapper {
+  border-left: 4px solid var(--cycling);
+}
+
+/* Leaflet controls to match the theme */
+.leaflet-bar a {
+  background: var(--surface-1);
+  color: var(--text);
+  border-bottom-color: var(--border);
+}
+.leaflet-bar a:hover {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+/* =====================================================
+   Utilities
+   ===================================================== */
 .hidden {
   display: none;
 }
