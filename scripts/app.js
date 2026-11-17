@@ -192,7 +192,7 @@ class App {
 
     // Let pressing Enter in the weight field start the app too, instead of
     // submitting the form and reloading the page.
-    formWeightAll.addEventListener('submit', e => {
+    formWeightAll.addEventListener('submit', (e) => {
       e.preventDefault();
       start();
     });
@@ -203,19 +203,16 @@ class App {
 
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
-        position => {
+        (position) => {
           const { latitude, longitude } = position.coords;
           coords = [latitude, longitude];
           mapImage = L.map('map').setView(coords, this.#mapZoom);
 
-          L.tileLayer(
-            'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-            {
-              maxZoom: 19,
-              attribution:
-                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            }
-          ).addTo(mapImage);
+          L.tileLayer('https://{s}.tile.openstreetmap.de/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+            attribution:
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          }).addTo(mapImage);
 
           L.marker(coords)
             .addTo(mapImage)
@@ -258,7 +255,7 @@ class App {
           this._getLocalStorage();
           this._displayMarker();
 
-          mapImage.on('click', e => {
+          mapImage.on('click', (e) => {
             this.mapEvent = e;
             this.#mapClicks++;
             form.style.display = 'grid';
@@ -278,7 +275,7 @@ class App {
             // const coords = [lat,lng]
           });
         },
-        error => {
+        (error) => {
           alert('Please enable your location');
           location.reload();
           console.log(error);
@@ -293,7 +290,7 @@ class App {
   }
 
   _submitForm() {
-    submitForm.addEventListener('click', e => {
+    submitForm.addEventListener('click', (e) => {
       e.preventDefault();
 
       if (!this.#secondCoords) {
@@ -520,7 +517,7 @@ class App {
 
     if (!workoutEl) return;
 
-    const workout = this.#workouts.find(work => {
+    const workout = this.#workouts.find((work) => {
       return work.id === workoutEl.dataset.id;
     });
 
@@ -538,11 +535,11 @@ class App {
 
   #deleteWorkout() {
     let iconWork, match, workoutTab;
-    sidebar.addEventListener('click', e => {
+    sidebar.addEventListener('click', (e) => {
       iconWork = e.target.closest('.trash')?.closest('.workout');
       if (iconWork) {
         workoutTab = document.querySelector(`#a${iconWork.dataset.id}`);
-        match = this.#workouts.findIndex(workout => {
+        match = this.#workouts.findIndex((workout) => {
           return workout.id === iconWork.dataset.id;
         });
         this.#workouts.splice(match, 1);
@@ -571,7 +568,7 @@ class App {
 
     this.#workouts = data;
 
-    this.#workouts.forEach(work => {
+    this.#workouts.forEach((work) => {
       this._renderWorkout(work);
       this._displayMarker(work);
     });
@@ -588,7 +585,7 @@ class App {
 const app = new App();
 
 // Erase data.
-clearData.addEventListener('click', e => {
+clearData.addEventListener('click', (e) => {
   const reply = confirm(
     'This will delete your weight, workout history and markers.'
   );
